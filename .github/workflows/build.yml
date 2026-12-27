@@ -1,0 +1,33 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Unzip
+        shell: pwsh
+        run: Expand-Archive -Path forest-launcher-github.zip -DestinationPath app -Force
+
+      - name: Install
+        working-directory: app
+        run: npm install
+
+      - name: Build installer
+        working-directory: app
+        run: npm run dist -- --publish never
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Forest-Launcher-Setup
+          path: app/dist/*.exe
+          if-no-files-found: error
