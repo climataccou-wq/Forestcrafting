@@ -16,7 +16,11 @@ jobs:
 
       - name: Unzip
         shell: pwsh
-        run: Expand-Archive -Path forest-launcher-github.zip -DestinationPath app -Force
+        run: |
+          Get-ChildItem -Recurse -File | ForEach-Object { $_.FullName }
+          $zip = Get-ChildItem -Recurse -Filter *.zip | Select-Object -First 1
+          if (-not $zip) { throw "ZIP не найден: загрузи forest-launcher-github.zip в репозиторий" }
+          Expand-Archive -Path $zip.FullName -DestinationPath app -Force
 
       - name: Install
         working-directory: app
